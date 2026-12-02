@@ -1,0 +1,210 @@
+var canv;
+var c;
+var keys = {up:false,down:false,left:false,right:false};
+var gameRunning = true;
+var gameSetting = {refreshRate:120,width:0,height:0,bulletSpeed:5};
+var intervID;
+var player = {x:0,y:0,theta:0,delta:4,size:Math.floor(window.innerWidth/30),mx:0,my:0,turretSize:0,prevDrivePos:1};
+var bullets = [];
+var avail = [];
+var rend = [];
+var tankCanv;
+var tank;
+window.onload = function () {	
+	canv = document.getElementById("gameArea")
+	canv.width = window.innerWidth - 6;
+	canv.height = window.innerHeight - 6;
+	c = canv.getContext("2d");
+	gameSetting.width = canv.width;
+	gameSetting.height = canv.height;
+	
+	if(player.size%2 == 0) {
+		player.size--;
+	}
+	player.x = Math.ceil(player.size/2);
+	player.y = player.x;
+
+	player.turretSize = player.size/4;
+	if(player.turretSize%2 == 0) {
+		player.turretSize--;
+	}
+	
+	tankCanv = document.getElementById("tankRender");
+	tankCanv.width = player.size*1.5;
+	if(tankCanv.width%2 == 0) {
+		tankCanv.width--;
+	}
+	tankCanv.height = tankCanv.width;
+	tank = tankCanv.getContext("2d");
+	
+	for(var i = 0;i<30;i++) {
+		avail.push(i);
+		bullets.push({x:0,y:0,dx:0,dy:0});
+	}
+	
+	canv.addEventListener("mousemove",function (e) {
+		player.mx = e.clientX;
+		player.my = e.clientY;
+	});
+	canv.addEventListener("click",handleShooting);
+}
+
+
+window.addEventListener("keydown", function (e) {
+	if(e.key == "w" || e.key == "ArrowUp") {
+		keys.up = true;
+	}
+	if(e.key == "s" || e.key == "ArrowDown") {
+		keys.down = true;
+	}
+	if(e.key == "a" || e.key == "ArrowLeft") {
+		keys.left = true;
+	}
+	if(e.key == "d" || e.key == "ArrowRight") {
+		keys.right = true;
+	}
+});
+window.addEventListener("keyup", function (e) {
+		if(e.key == "w" || e.key == "ArrowUp") {
+		keys.up = false;
+	}
+	if(e.key == "s" || e.key == "ArrowDown") {
+		keys.down = false;
+	}
+	if(e.key == "a" || e.key == "ArrowLeft") {
+		keys.left = false;
+	}
+	if(e.key == "d" || e.key == "ArrowRight") {
+		keys.right = false;
+	}
+});
+
+function handleShooting(e) {
+	console.log("Shoot");
+	console.log(e);
+	var bullTheta = calcBulletTheta(e.clientX - player.x,e.clientY - player.y);
+	var index = avail.pop();
+	if(bullTheta >= 0 && bullTheta < 90) {
+		bullets[index].x = 1;
+		rend.push(index);
+		console.log("q1");
+	} else if(bullTheta >= 90 && bullTheta < 180) {
+		console.log("q2");
+	} else if(bullTheta >= 180 && bullTheta < 270) {
+		console.log("q3");
+	} else if(bullTheta >= 270 && bullTheta <=360) {
+		console.log("q4");
+	}
+}
+
+function stopClock() {
+	gameRunning = false;
+	clearInterval(intervID);
+}
+
+function startClock() {
+	gameRunning = true;
+	intervID = window.setInterval(game,1000/gameSetting.refreshRate);
+}
+
+function calcTheta() {
+	player.theta = Math.floor(Math.atan2(player.y - player.my,player.mx-player.x)*(180/Math.PI) + 180);
+}
+
+function calcBulletTheta(x,y) {
+	return Math.floor(Math.atan2(y,x)*(-180/Math.PI)) + 180;
+}
+
+function drivePosRender(pos) {
+	player.prevDrivePos = pos;
+	if(pos == 1) {
+		tank.rotate(Math.PI/4);
+	} else if(pos == 2) {
+		tank.rotate(Math.PI/-4);
+	} else if(pos == 3) {
+		
+	} else if(pos == 4) {
+		tank.rotate(Math.PI/2);
+	}
+}
+
+function game() {
+	console.log("frame");
+	calcTheta();
+	if(keys.up) {
+		if((player.y - Math.floor(player.size/2)) - player.delta <= 0) { 
+			player.y = Math.ceil(player.size/2);
+		} else { 
+			player.y -= player.delta;
+		}
+	}
+	if(keys.down) {
+		if((player.y + Math.floor(player.size/2)) + player.delta >= gameSetting.height) {
+			player.y = gameSetting.height - Math.floor(player.size/2);
+		} else {
+			player.y += player.delta;
+		}
+	}
+	if(keys.left) {
+		if((player.x - Math.floor(player.size/2)) - player.delta <= 0) {
+			player.x = Math.ceil(player.size/2);
+		} else {
+			player.x -= player.delta;
+			
+		}
+	}
+	if(keys.right) {
+		if((player.x + Math.floor(player.size/2)) + player.delta >= gameSetting.width) {
+			player.x = gameSetting.width - Math.floor(player.size/2);
+		} else {
+			player.x += player.delta;
+		}
+	}
+	
+	c.clearRect(0,0,window.innerWidth,window.innerHeight);
+	
+	tank.resetTransform();
+	tank.clearRect(0,0,tankCanv.width,tankCanv.height);
+	tank.translate(Math.ceil(tankCanv.width/2),Math.ceil(tankCanv.height/2));
+	if((keys.up&&keys.right)||(keys.down&&keys.left)) {
+		drivePosRender(1)
+	} else if((keys.down&&keys.right)||(keys.up&&keys.left)) {
+		drivePosRender(2)
+	} else if(keys.up||keys.down) {
+		drivePosRender(3)
+	} else if(keys.left||keys.right) {
+		drivePosRender(4)
+	} else {
+		drivePosRender(player.prevDrivePos)
+	}
+	tank.fillStyle = "black";
+	tank.fillRect(-1*Math.floor(player.size/2),-1*Math.floor(player.size/2),player.size,player.size);
+	tank.fillStyle = "rgb(0,70,0)";
+	tank.fillRect(-1*Math.floor((player.size*.7)/2),-1*Math.floor(player.size/2),player.size*.7,player.size);
+	c.drawImage(tankCanv,player.x-Math.floor(player.size/2)-Math.floor((tankCanv.width-player.size)/2),player.y-Math.floor(player.size/2)-Math.floor((tankCanv.height-player.size)/2));
+
+	
+	tank.resetTransform();
+	tank.clearRect(0,0,tankCanv.width,tankCanv.height);
+	tank.translate(Math.ceil(tankCanv.width/2),Math.ceil(tankCanv.height/2));
+	tank.rotate(player.theta*Math.PI/-180);
+	tank.fillStyle = "rgb(0,80,0)";
+	tank.beginPath();
+	tank.arc(0,0,player.size/3,0,Math.PI*2);
+	tank.fill();
+	tank.fillStyle = "rgb(0,110,0)";
+	tank.beginPath();
+	tank.arc(0,0,player.size/5,0,Math.PI*2);
+	tank.fill();
+	tank.fillStyle = "black";
+	tank.fillRect(-2*player.turretSize,-1*Math.floor(player.turretSize/2),player.turretSize*2-1,player.turretSize);
+	
+	
+
+	c.fillStyle = "rgb(0,70,0)";
+	c.drawImage(tankCanv,player.x-Math.floor(player.size/2)-Math.floor((tankCanv.width-player.size)/2),player.y-Math.floor(player.size/2)-Math.floor((tankCanv.height-player.size)/2));
+	
+	
+}
+
+startClock();

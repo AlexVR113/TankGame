@@ -1,0 +1,27 @@
+body {
+	background-color:black;
+	overflow:hidden;
+}
+#gameArea {
+	background-color:lightgrey;
+	cursor:crosshair;
+}
+#tankRender {
+	background-color:rgb(10, 0, 100, .5);
+	z-index:10;
+	position:absolute;
+	left: 50vw;
+    top: 50vh;
+	display:none;
+}
+div {
+	display: flex;
+    align-content: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 100vw;
+    height: 100vh;
+    position: absolute;
+    left: 0px;
+    top: 0px;
+}
