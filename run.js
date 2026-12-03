@@ -2,7 +2,7 @@ var canv;
 var c;
 var keys = {up:false,down:false,left:false,right:false};
 var gameRunning = true;
-var gameSetting = {refreshRate:120,width:0,height:0,bulletSpeed:4,bulletSize:2};
+var gameSetting = {refreshRate:120,width:0,height:0,bulletSpeed:7,bulletSize:5,rapidFireRate:60};
 var intervID;
 var player = {x:0,y:0,theta:0,delta:4,size:Math.floor(window.innerWidth/30),mx:0,my:0,turretSize:0,prevDrivePos:1};
 var bullets = [];
@@ -10,6 +10,8 @@ var avail = [];
 var rend = [];
 var tankCanv;
 var tank;
+var canRapidFire = true;
+var rapidFireID;
 window.onload = function () {	
 	canv = document.getElementById("gameArea")
 	canv.width = window.innerWidth - 6;
@@ -42,7 +44,7 @@ window.onload = function () {
 		bullets.push({x:0,y:0,dx:0,dy:0});
 	}
 	
-	gameSetting.bulletSize = Math.floor(player.size/10);
+	gameSetting.bulletSize = Math.floor(player.size/9);
 	if(gameSetting.bulletSize%2 == 0) {
 		gameSetting.bulletSize++;
 	}
@@ -52,6 +54,8 @@ window.onload = function () {
 		player.my = e.clientY;
 	});
 	canv.addEventListener("click",handleShooting);
+	canv.addEventListener("mousedown",rapidFireStart);
+	canv.addEventListener("mouseup",rapidFireStop)
 }
 
 
@@ -84,7 +88,24 @@ window.addEventListener("keyup", function (e) {
 	}
 });
 
+function rapidFireStart() {
+	setTimeout(function() {
+		rapidFireID = setInterval(function() {
+			if(canRapidFire) {
+				handleShooting({clientX:player.mx,clientY:player.my});
+			}
+		},gameSetting.rapidFireRate);
+	},20)
+}
+function rapidFireStop() {
+	clearInterval(rapidFireID);
+}
+
 function handleShooting(e) {
+	canRapidFire = false;
+	setTimeout(function() {
+		canRapidFire = true;
+	},21)
 	console.log("Shoot");
 	console.log(e);
 	var bullTheta = calcBulletTheta(e.clientX - player.x,e.clientY - player.y);
@@ -188,7 +209,7 @@ function game() {
 	}
 	
 	c.clearRect(0,0,window.innerWidth,window.innerHeight);
-	
+	c.fillStyle = "yellow";
 	var newRend = [];
 	while(rend.length>0) {
 		var a = rend.pop();

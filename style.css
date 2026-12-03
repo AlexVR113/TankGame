@@ -3,7 +3,7 @@ body {
 	overflow:hidden;
 }
 #gameArea {
-	background-color:lightgrey;
+	background-color:#007c00;
 	cursor:crosshair;
 }
 #tankRender {
