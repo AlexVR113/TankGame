@@ -2,9 +2,9 @@ var canv;
 var c;
 var keys = {up:false,down:false,left:false,right:false};
 var gameRunning = true;
-var gameSetting = {refreshRate:120,width:0,height:0,bulletSpeed:7,bulletSize:5,rapidFireRate:60};
+var gameSetting = {refreshRate:120,width:0,height:0,bulletSpeed:0,bulletSize:5,rapidFireRate:60};
 var intervID;
-var player = {x:0,y:0,theta:0,delta:4,size:Math.floor(window.innerWidth/30),mx:0,my:0,turretSize:0,prevDrivePos:1};
+var player = {x:0,y:0,theta:0,delta:4,size:31,mx:0,my:0,turretSize:0,prevDrivePos:1};
 var bullets = [];
 var avail = [];
 var rend = [];
@@ -12,41 +12,51 @@ var tankCanv;
 var tank;
 var canRapidFire = true;
 var rapidFireID;
-window.onload = function () {	
-	canv = document.getElementById("gameArea")
+function init() {
+	keys = {up:false,down:false,left:false,right:false};
 	canv.width = window.innerWidth - 6;
 	canv.height = window.innerHeight - 6;
-	c = canv.getContext("2d");
 	gameSetting.width = canv.width;
 	gameSetting.height = canv.height;
+
+	gameSetting.bulletSpeed = 840/gameSetting.refreshRate;
 	
+	player.delta = 480/gameSetting.refreshRate;
+	player.size = Math.floor(window.innerWidth/30);
+
 	if(player.size%2 == 0) {
 		player.size--;
 	}
-	player.x = Math.ceil(player.size/2);
-	player.y = player.x;
+
 
 	player.turretSize = player.size/4;
 	if(player.turretSize%2 == 0) {
 		player.turretSize--;
 	}
-	
-	tankCanv = document.getElementById("tankRender");
 	tankCanv.width = player.size*1.5;
 	if(tankCanv.width%2 == 0) {
 		tankCanv.width--;
 	}
 	tankCanv.height = tankCanv.width;
-	tank = tankCanv.getContext("2d");
 	
-	for(var i = 29;i>=0;i--) {
-		avail.push(i);
-		bullets.push({x:0,y:0,dx:0,dy:0});
-	}
 	
 	gameSetting.bulletSize = Math.floor(player.size/9);
 	if(gameSetting.bulletSize%2 == 0) {
 		gameSetting.bulletSize++;
+	}
+}
+window.onload = function () {	
+	canv = document.getElementById("gameArea")
+	c = canv.getContext("2d");
+	tankCanv = document.getElementById("tankRender");
+	tank = tankCanv.getContext("2d");
+
+	player.x = Math.ceil(player.size/2);
+	player.y = player.x;
+
+	for(var i = 39;i>=0;i--) {
+		avail.push(i);
+		bullets.push({x:0,y:0,dx:0,dy:0});
 	}
 
 	canv.addEventListener("mousemove",function (e) {
@@ -56,6 +66,7 @@ window.onload = function () {
 	canv.addEventListener("click",handleShooting);
 	canv.addEventListener("mousedown",rapidFireStart);
 	canv.addEventListener("mouseup",rapidFireStop)
+	startClock();
 }
 
 
@@ -151,6 +162,7 @@ function stopClock() {
 
 function startClock() {
 	gameRunning = true;
+	init();
 	intervID = window.setInterval(game,1000/gameSetting.refreshRate);
 }
 
@@ -276,5 +288,9 @@ function game() {
 	
 	
 }
-
-startClock();
+function reloadGame() {
+	stopClock();
+	setTimeout(function() {
+		startClock();
+	},100)
+}
