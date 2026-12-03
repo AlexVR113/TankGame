@@ -2,7 +2,7 @@ var canv;
 var c;
 var keys = {up:false,down:false,left:false,right:false};
 var gameRunning = true;
-var gameSetting = {refreshRate:120,width:0,height:0,bulletSpeed:2,bulletSize:2};
+var gameSetting = {refreshRate:120,width:0,height:0,bulletSpeed:4,bulletSize:2};
 var intervID;
 var player = {x:0,y:0,theta:0,delta:4,size:Math.floor(window.innerWidth/30),mx:0,my:0,turretSize:0,prevDrivePos:1};
 var bullets = [];
@@ -89,30 +89,36 @@ function handleShooting(e) {
 	console.log(e);
 	var bullTheta = calcBulletTheta(e.clientX - player.x,e.clientY - player.y);
 	var index = avail.pop();
-	var alpha = 0;
 	if(bullTheta >= 0 && bullTheta < 90) {
 		rend.push(index);
-		alpha = bullTheta;
 		bullets[index].x = player.x;
 		bullets[index].y = player.y;
-		console.log(alpha);
-		bullets[index].dx = -gameSetting.bulletSpeed*Math.cos(alpha);
-		bullets[index].dy = gameSetting.bulletSpeed*Math.sin(alpha);
+		bullets[index].dx = -1*gameSetting.bulletSpeed*Math.cos(bullTheta*Math.PI/180);
+		bullets[index].dy = gameSetting.bulletSpeed*Math.sin(bullTheta*Math.PI/180);
 		console.log("q1");
 	} else if(bullTheta >= 90 && bullTheta < 180) {
 		bullets[index].x = 1;
 		rend.push(index);
-		alpha = bullTheta - 90;
+		bullets[index].x = player.x;
+		bullets[index].y = player.y;
+		bullets[index].dx = -1*gameSetting.bulletSpeed*Math.cos(bullTheta*Math.PI/180);
+		bullets[index].dy = gameSetting.bulletSpeed*Math.sin(bullTheta*Math.PI/180);
 		console.log("q2");
 	} else if(bullTheta >= 180 && bullTheta < 270) {
 		bullets[index].x = 1;
 		rend.push(index);
-		alpha = bullTheta - 180;
+		bullets[index].x = player.x;
+		bullets[index].y = player.y;
+		bullets[index].dx = -1*gameSetting.bulletSpeed*Math.cos(bullTheta*Math.PI/180);
+		bullets[index].dy = gameSetting.bulletSpeed*Math.sin(bullTheta*Math.PI/180);
 		console.log("q3");
 	} else if(bullTheta >= 270 && bullTheta <=360) {
 		bullets[index].x = 1;
 		rend.push(index);
-		alpha = bullTheta - 270;
+		bullets[index].x = player.x;
+		bullets[index].y = player.y;
+		bullets[index].dx = -gameSetting.bulletSpeed*Math.cos(bullTheta*Math.PI/180);
+		bullets[index].dy = gameSetting.bulletSpeed*Math.sin(bullTheta*Math.PI/180);
 		console.log("q4");
 	}
 }
