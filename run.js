@@ -2,7 +2,7 @@ var canv;
 var c;
 var keys = {up:false,down:false,left:false,right:false};
 var gameRunning = true;
-var gameSetting = {refreshRate:120,width:0,height:0,bulletSpeed:5};
+var gameSetting = {refreshRate:120,width:0,height:0,bulletSpeed:2,bulletSize:2};
 var intervID;
 var player = {x:0,y:0,theta:0,delta:4,size:Math.floor(window.innerWidth/30),mx:0,my:0,turretSize:0,prevDrivePos:1};
 var bullets = [];
@@ -37,11 +37,16 @@ window.onload = function () {
 	tankCanv.height = tankCanv.width;
 	tank = tankCanv.getContext("2d");
 	
-	for(var i = 0;i<30;i++) {
+	for(var i = 29;i>=0;i--) {
 		avail.push(i);
 		bullets.push({x:0,y:0,dx:0,dy:0});
 	}
 	
+	gameSetting.bulletSize = Math.floor(player.size/10);
+	if(gameSetting.bulletSize%2 == 0) {
+		gameSetting.bulletSize++;
+	}
+
 	canv.addEventListener("mousemove",function (e) {
 		player.mx = e.clientX;
 		player.my = e.clientY;
@@ -84,15 +89,30 @@ function handleShooting(e) {
 	console.log(e);
 	var bullTheta = calcBulletTheta(e.clientX - player.x,e.clientY - player.y);
 	var index = avail.pop();
+	var alpha = 0;
 	if(bullTheta >= 0 && bullTheta < 90) {
-		bullets[index].x = 1;
 		rend.push(index);
+		alpha = bullTheta;
+		bullets[index].x = player.x;
+		bullets[index].y = player.y;
+		console.log(alpha);
+		bullets[index].dx = -gameSetting.bulletSpeed*Math.cos(alpha);
+		bullets[index].dy = gameSetting.bulletSpeed*Math.sin(alpha);
 		console.log("q1");
 	} else if(bullTheta >= 90 && bullTheta < 180) {
+		bullets[index].x = 1;
+		rend.push(index);
+		alpha = bullTheta - 90;
 		console.log("q2");
 	} else if(bullTheta >= 180 && bullTheta < 270) {
+		bullets[index].x = 1;
+		rend.push(index);
+		alpha = bullTheta - 180;
 		console.log("q3");
 	} else if(bullTheta >= 270 && bullTheta <=360) {
+		bullets[index].x = 1;
+		rend.push(index);
+		alpha = bullTheta - 270;
 		console.log("q4");
 	}
 }
@@ -163,6 +183,29 @@ function game() {
 	
 	c.clearRect(0,0,window.innerWidth,window.innerHeight);
 	
+	var newRend = [];
+	while(rend.length>0) {
+		var a = rend.pop();
+		if
+		(
+			(bullets[a].x + bullets[a].dx - gameSetting.bulletSize/2 > 0)
+			&&
+			(bullets[a].x + bullets[a].dx + gameSetting.bulletSize/2 < gameSetting.width)
+			&&
+			(bullets[a].y + bullets[a].dy - gameSetting.bulletSize/2 > 0)
+			&&
+			(bullets[a].y + bullets[a].dy + gameSetting.bulletSize/2 < gameSetting.height)
+		) {
+			newRend.push(a);
+			bullets[a].x += bullets[a].dx;
+			bullets[a].y += bullets[a].dy;
+			c.fillRect(bullets[a].x - gameSetting.bulletSize,bullets[a].y - gameSetting.bulletSize,gameSetting.bulletSize,gameSetting.bulletSize)
+		} else {
+			avail.push(a);
+		}
+	}
+	rend = newRend;
+
 	tank.resetTransform();
 	tank.clearRect(0,0,tankCanv.width,tankCanv.height);
 	tank.translate(Math.ceil(tankCanv.width/2),Math.ceil(tankCanv.height/2));
