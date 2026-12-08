@@ -2,7 +2,7 @@ var canv;
 var c;
 var keys = {up:false,down:false,left:false,right:false};
 var gameRunning = true;
-var gameSetting = {refreshRate:120,width:0,height:0,bulletSpeed:0,bulletSize:5,rapidFireRate:60,wallSize:0};
+var gameSetting = {refreshRate:720,width:0,height:0,bulletSpeed:0,bulletSize:5,rapidFireRate:60,wallSize:0};
 var intervID;
 var player = {x:0,y:0,theta:0,delta:4,size:31,mx:0,my:0,turretSize:0,prevDrivePos:0};
 var bullets = [];
@@ -14,6 +14,7 @@ var canRapidFire = true;
 var rapidFireID;
 var FPS = 0;
 var frames = 0;
+var loading = true;
 function init() {
 	keys = {up:false,down:false,left:false,right:false};
 	canv.width = window.innerWidth - 6;
@@ -51,6 +52,8 @@ function init() {
 
 	player.x = Math.ceil(player.size/2) + gameSetting.wallSize;
 	player.y = player.x;
+	FPS = 0;
+	frames = 0;
 }
 window.onload = function () {	
 	canv = document.getElementById("gameArea")
@@ -86,7 +89,11 @@ window.onload = function () {
 			rapidFireStop();
 		}
 	})
-	startClock();
+	setTimeout(function () {
+		loading = false;
+		startClock();
+	},1001);
+	requestAnimationFrame(findRS);
 }
 
 
@@ -118,6 +125,14 @@ window.addEventListener("keyup", function (e) {
 		keys.right = false;
 	}
 });
+
+function findRS() {
+	if(loading) {
+		frames++;
+		gameSetting.refreshRate = frames;
+		requestAnimationFrame(findRS);
+	}
+}
 
 function rapidFireStart() {
 	setTimeout(function() {
@@ -176,18 +191,20 @@ function handleShooting(e) {
 
 function stopClock() {
 	gameRunning = false;
-	//clearInterval(intervID);
+	clearInterval(intervID);
 }
 
 function startClock() {
 	gameRunning = true;
 	init();
-	intervID = window.setInterval(function() {
-		FPS = frames;
-		frames = 0;
-		//console.log(FPS);
-	},1000);
-	requestAnimationFrame(game);
+	setTimeout(function() {
+		intervID = window.setInterval(function() {
+			FPS = frames;
+			frames = 0;
+			//console.log(FPS);
+		},1000);
+		requestAnimationFrame(game);
+	},100)
 }
 
 function calcTheta() {
