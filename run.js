@@ -2,9 +2,9 @@ var canv;
 var c;
 var keys = {up:false,down:false,left:false,right:false};
 var gameRunning = true;
-var gameSetting = {refreshRate:120,width:0,height:0,bulletSpeed:0,bulletSize:5,rapidFireRate:60};
+var gameSetting = {refreshRate:120,width:0,height:0,bulletSpeed:0,bulletSize:5,rapidFireRate:60,wallSize:0};
 var intervID;
-var player = {x:0,y:0,theta:0,delta:4,size:31,mx:0,my:0,turretSize:0,prevDrivePos:1};
+var player = {x:0,y:0,theta:0,delta:4,size:31,mx:0,my:0,turretSize:0,prevDrivePos:0};
 var bullets = [];
 var avail = [];
 var rend = [];
@@ -21,6 +21,8 @@ function init() {
 
 	gameSetting.bulletSpeed = 840/gameSetting.refreshRate;
 	
+	gameSetting.wallSize = Math.floor(window.innerWidth*.015);
+
 	player.delta = 480/gameSetting.refreshRate;
 	player.size = Math.floor(window.innerWidth/30);
 
@@ -44,6 +46,9 @@ function init() {
 	if(gameSetting.bulletSize%2 == 0) {
 		gameSetting.bulletSize++;
 	}
+
+	player.x = Math.ceil(player.size/2) + gameSetting.wallSize;
+	player.y = player.x;
 }
 window.onload = function () {	
 	canv = document.getElementById("gameArea")
@@ -51,8 +56,6 @@ window.onload = function () {
 	tankCanv = document.getElementById("tankRender");
 	tank = tankCanv.getContext("2d");
 
-	player.x = Math.ceil(player.size/2);
-	player.y = player.x;
 
 	for(var i = 39;i>=0;i--) {
 		avail.push(i);
@@ -117,8 +120,8 @@ function handleShooting(e) {
 	setTimeout(function() {
 		canRapidFire = true;
 	},21)
-	console.log("Shoot");
-	console.log(e);
+	//console.log("Shoot");
+	//console.log(e);
 	var bullTheta = calcBulletTheta(e.clientX - player.x,e.clientY - player.y);
 	var index = avail.pop();
 	if(bullTheta >= 0 && bullTheta < 90) {
@@ -127,7 +130,7 @@ function handleShooting(e) {
 		bullets[index].y = player.y;
 		bullets[index].dx = -1*gameSetting.bulletSpeed*Math.cos(bullTheta*Math.PI/180);
 		bullets[index].dy = gameSetting.bulletSpeed*Math.sin(bullTheta*Math.PI/180);
-		console.log("q1");
+		//console.log("q1");
 	} else if(bullTheta >= 90 && bullTheta < 180) {
 		bullets[index].x = 1;
 		rend.push(index);
@@ -135,7 +138,7 @@ function handleShooting(e) {
 		bullets[index].y = player.y;
 		bullets[index].dx = -1*gameSetting.bulletSpeed*Math.cos(bullTheta*Math.PI/180);
 		bullets[index].dy = gameSetting.bulletSpeed*Math.sin(bullTheta*Math.PI/180);
-		console.log("q2");
+		//console.log("q2");
 	} else if(bullTheta >= 180 && bullTheta < 270) {
 		bullets[index].x = 1;
 		rend.push(index);
@@ -143,7 +146,7 @@ function handleShooting(e) {
 		bullets[index].y = player.y;
 		bullets[index].dx = -1*gameSetting.bulletSpeed*Math.cos(bullTheta*Math.PI/180);
 		bullets[index].dy = gameSetting.bulletSpeed*Math.sin(bullTheta*Math.PI/180);
-		console.log("q3");
+		//console.log("q3");
 	} else if(bullTheta >= 270 && bullTheta <=360) {
 		bullets[index].x = 1;
 		rend.push(index);
@@ -151,7 +154,7 @@ function handleShooting(e) {
 		bullets[index].y = player.y;
 		bullets[index].dx = -gameSetting.bulletSpeed*Math.cos(bullTheta*Math.PI/180);
 		bullets[index].dy = gameSetting.bulletSpeed*Math.sin(bullTheta*Math.PI/180);
-		console.log("q4");
+		//console.log("q4");
 	}
 }
 
@@ -191,30 +194,30 @@ function game() {
 	console.log("frame");
 	calcTheta();
 	if(keys.up) {
-		if((player.y - Math.floor(player.size/2)) - player.delta <= 0) { 
-			player.y = Math.ceil(player.size/2);
+		if((player.y - Math.floor(player.size/2)) - player.delta < gameSetting.wallSize) { 
+			player.y = Math.floor(player.size/2) + gameSetting.wallSize;
 		} else { 
 			player.y -= player.delta;
 		}
 	}
 	if(keys.down) {
-		if((player.y + Math.floor(player.size/2)) + player.delta >= gameSetting.height) {
-			player.y = gameSetting.height - Math.floor(player.size/2);
+		if((player.y + Math.floor(player.size/2)) + player.delta > gameSetting.height - gameSetting.wallSize) {
+			player.y = gameSetting.height - Math.floor(player.size/2) - gameSetting.wallSize;
 		} else {
 			player.y += player.delta;
 		}
 	}
 	if(keys.left) {
-		if((player.x - Math.floor(player.size/2)) - player.delta <= 0) {
-			player.x = Math.ceil(player.size/2);
+		if((player.x - Math.floor(player.size/2)) - player.delta <= gameSetting.wallSize) {
+			player.x = Math.ceil(player.size/2) + gameSetting.wallSize;
 		} else {
 			player.x -= player.delta;
 			
 		}
 	}
 	if(keys.right) {
-		if((player.x + Math.floor(player.size/2)) + player.delta >= gameSetting.width) {
-			player.x = gameSetting.width - Math.floor(player.size/2);
+		if((player.x + Math.floor(player.size/2)) + player.delta >= gameSetting.width - gameSetting.wallSize) {
+			player.x = gameSetting.width - Math.floor(player.size/2) - gameSetting.wallSize;
 		} else {
 			player.x += player.delta;
 		}
@@ -227,13 +230,13 @@ function game() {
 		var a = rend.pop();
 		if
 		(
-			(bullets[a].x + bullets[a].dx - gameSetting.bulletSize/2 > 0)
+			(bullets[a].x + bullets[a].dx - gameSetting.bulletSize/2 > gameSetting.wallSize)
 			&&
-			(bullets[a].x + bullets[a].dx + gameSetting.bulletSize/2 < gameSetting.width)
+			(bullets[a].x + bullets[a].dx + gameSetting.bulletSize/2 < gameSetting.width - gameSetting.wallSize)
 			&&
-			(bullets[a].y + bullets[a].dy - gameSetting.bulletSize/2 > 0)
+			(bullets[a].y + bullets[a].dy - gameSetting.bulletSize/2 > gameSetting.wallSize)
 			&&
-			(bullets[a].y + bullets[a].dy + gameSetting.bulletSize/2 < gameSetting.height)
+			(bullets[a].y + bullets[a].dy + gameSetting.bulletSize/2 < gameSetting.height - gameSetting.wallSize)
 		) {
 			newRend.push(a);
 			bullets[a].x += bullets[a].dx;
@@ -286,6 +289,9 @@ function game() {
 	c.fillStyle = "rgb(0,70,0)";
 	c.drawImage(tankCanv,player.x-Math.floor(player.size/2)-Math.floor((tankCanv.width-player.size)/2),player.y-Math.floor(player.size/2)-Math.floor((tankCanv.height-player.size)/2));
 	
+	c.lineWidth = gameSetting.wallSize;
+	c.strokeStyle = "rgb(0,0,0,1)";
+	c.strokeRect(gameSetting.wallSize/2,gameSetting.wallSize/2,gameSetting.width - gameSetting.wallSize,gameSetting.height - gameSetting.wallSize);
 	
 }
 function reloadGame() {
