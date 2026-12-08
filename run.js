@@ -12,6 +12,8 @@ var tankCanv;
 var tank;
 var canRapidFire = true;
 var rapidFireID;
+var FPS = 0;
+var frames = 0;
 function init() {
 	keys = {up:false,down:false,left:false,right:false};
 	canv.width = window.innerWidth - 6;
@@ -57,7 +59,7 @@ window.onload = function () {
 	tank = tankCanv.getContext("2d");
 
 
-	for(var i = 39;i>=0;i--) {
+	for(var i = 79;i>=0;i--) {
 		avail.push(i);
 		bullets.push({x:0,y:0,dx:0,dy:0});
 	}
@@ -67,8 +69,23 @@ window.onload = function () {
 		player.my = e.clientY;
 	});
 	canv.addEventListener("click",handleShooting);
-	canv.addEventListener("mousedown",rapidFireStart);
-	canv.addEventListener("mouseup",rapidFireStop)
+	//canv.addEventListener("mousedown",rapidFireStart);
+	canv.addEventListener("mousedown",function(e) {
+		if(e.which == 3) {
+			return;
+		} else {
+			rapidFireStart(e);
+		}
+
+	})
+	//canv.addEventListener("mouseup",rapidFireStop)
+	canv.addEventListener("mouseup",function(e) {
+		if(e.which == 3) {
+			return;
+		} else {
+			rapidFireStop();
+		}
+	})
 	startClock();
 }
 
@@ -121,7 +138,6 @@ function handleShooting(e) {
 		canRapidFire = true;
 	},21)
 	//console.log("Shoot");
-	//console.log(e);
 	var bullTheta = calcBulletTheta(e.clientX - player.x,e.clientY - player.y);
 	var index = avail.pop();
 	if(bullTheta >= 0 && bullTheta < 90) {
@@ -160,13 +176,18 @@ function handleShooting(e) {
 
 function stopClock() {
 	gameRunning = false;
-	clearInterval(intervID);
+	//clearInterval(intervID);
 }
 
 function startClock() {
 	gameRunning = true;
 	init();
-	intervID = window.setInterval(game,1000/gameSetting.refreshRate);
+	intervID = window.setInterval(function() {
+		FPS = frames;
+		frames = 0;
+		//console.log(FPS);
+	},1000);
+	requestAnimationFrame(game);
 }
 
 function calcTheta() {
@@ -191,7 +212,6 @@ function drivePosRender(pos) {
 }
 
 function game() {
-	console.log("frame");
 	calcTheta();
 	if(keys.up) {
 		if((player.y - Math.floor(player.size/2)) - player.delta < gameSetting.wallSize) { 
@@ -292,7 +312,10 @@ function game() {
 	c.lineWidth = gameSetting.wallSize;
 	c.strokeStyle = "rgb(0,0,0,1)";
 	c.strokeRect(gameSetting.wallSize/2,gameSetting.wallSize/2,gameSetting.width - gameSetting.wallSize,gameSetting.height - gameSetting.wallSize);
-	
+	if(gameRunning) {
+		requestAnimationFrame(game);
+		frames++
+	}
 }
 function reloadGame() {
 	stopClock();
