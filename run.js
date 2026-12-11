@@ -129,7 +129,7 @@ window.addEventListener("keyup", function (e) {
 function findRS() {
 	if(loading) {
 		frames++;
-		gameSetting.refreshRate = frames;
+		gameSetting.refreshRate = Math.round(frames/10)*10;
 		requestAnimationFrame(findRS);
 	}
 }
@@ -208,11 +208,11 @@ function startClock() {
 }
 
 function calcTheta() {
-	player.theta = Math.floor(Math.atan2(player.y - player.my,player.mx-player.x)*(180/Math.PI) + 180);
+	player.theta = (Math.atan2(player.y - player.my,player.mx-player.x)*(180/Math.PI) + 180);
 }
 
 function calcBulletTheta(x,y) {
-	return Math.floor(Math.atan2(y,x)*(-180/Math.PI)) + 180;
+	return (Math.atan2(y,x)*(-180/Math.PI)) + 180;
 }
 
 function drivePosRender(pos) {
