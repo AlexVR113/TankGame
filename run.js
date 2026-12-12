@@ -3,6 +3,7 @@ var c;
 var keys = {up:false,down:false,left:false,right:false};
 var gameRunning = true;
 var gameSetting = {refreshRate:720,width:0,height:0,bulletSpeed:0,bulletSize:5,rapidFireRate:60,wallSize:0};
+var camera = {cameraSpeed:5,x:0,y:0};
 var intervID;
 var player = {x:0,y:0,theta:0,delta:4,size:31,mx:0,my:0,turretSize:0,prevDrivePos:0};
 var bullets = [];
