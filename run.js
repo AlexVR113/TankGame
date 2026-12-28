@@ -3,7 +3,7 @@ var c;
 var keys = {up:false,down:false,left:false,right:false};
 var gameRunning = true;
 var gameSetting = {refreshRate:720,width:0,height:0,bulletSpeed:0,bulletSize:5,rapidFireRate:60,wallSize:0};
-var camera = {cameraSpeed:5,x:0,y:0};
+var camera = {x:0,y:0,box:{innerWidth:0,innerHeight:0,outerWidth:0,outerHeight:0},viewport:{width:0,height:0},innerSpeed:0,outerSpeed:0};
 var intervID;
 var player = {x:0,y:0,theta:0,delta:4,size:31,mx:0,my:0,turretSize:0,prevDrivePos:0};
 var bullets = [];
@@ -16,12 +16,13 @@ var rapidFireID;
 var FPS = 0;
 var frames = 0;
 var loading = true;
+var debugMode = false;
 function init() {
 	keys = {up:false,down:false,left:false,right:false};
 	canv.width = window.innerWidth - 6;
 	canv.height = window.innerHeight - 6;
-	gameSetting.width = canv.width;
-	gameSetting.height = canv.height;
+	gameSetting.width = canv.width*2;
+	gameSetting.height = canv.height*2;
 
 	gameSetting.bulletSpeed = 840/gameSetting.refreshRate;
 	
@@ -51,10 +52,18 @@ function init() {
 		gameSetting.bulletSize++;
 	}
 
-	player.x = Math.ceil(player.size/2) + gameSetting.wallSize;
-	player.y = player.x;
+	camera.box.outerWidth = .5*window.innerWidth;
+	camera.box.innerWidth = 1/3*window.innerWidth;
+	camera.box.outerHeight = .5*window.innerHeight;
+	camera.box.innerHeight = 1/3*window.innerHeight;
+	camera.viewport.width = window.innerWidth;
+	camera.viewport.height = window.innerHeight;
+	player.x = camera.viewport.width/2;
+	player.y = camera.viewport.height/2;
 	FPS = 0;
 	frames = 0;
+	camera.innerSpeed = 6;
+	camera.outerSpeed = 8;
 }
 window.onload = function () {	
 	canv = document.getElementById("gameArea")
@@ -130,7 +139,7 @@ window.addEventListener("keyup", function (e) {
 function findRS() {
 	if(loading) {
 		frames++;
-		gameSetting.refreshRate = Math.round(frames/10)*10;
+		gameSetting.refreshRate = Math.round(frames/5)*5;
 		requestAnimationFrame(findRS);
 	}
 }
@@ -261,7 +270,7 @@ function game() {
 		}
 	}
 	
-	c.clearRect(0,0,window.innerWidth,window.innerHeight);
+	c.clearRect(-1*window.innerWidth,-1*window.innerHeight,gameSetting.width*2,gameSetting.height*2);
 	c.fillStyle = "yellow";
 	var newRend = [];
 	while(rend.length>0) {
@@ -334,7 +343,124 @@ function game() {
 		requestAnimationFrame(game);
 		frames++
 	}
+	solveCameraMotion();
 }
+
+function solveCameraMotion() {
+	if(!debugMode) {
+		if( keys.up || keys.down || keys.left || keys.right ) {
+
+
+		} else {
+			// adjust camera X
+			if(player.x > camera.x + gameSetting.width/4) {
+
+				// right side
+				if(player.x > camera.x + gameSetting.width/4 + camera.box.innerWidth/2) {
+					if(player.x > camera.x + gameSetting.width/4 + camera.box.outerWidth/2) {
+						// camera last movement
+						camera.x += camera.outerSpeed;
+						console.log(1);
+					} else {
+						// camera first movement
+						camera.x += camera.innerSpeed;
+						console.log(2);
+					}
+				} else {
+					// camera deadzone
+					if(player.x < camera.x + gameSetting.width/4 + player.delta) {
+						camera.x = player.x - gameSetting.width/4;
+						console.log(3);
+					} else {
+						camera.x += player.delta;
+						console.log(4);
+					}
+				}
+
+			} else {
+
+				// left side
+				if(player.x < camera.x + gameSetting.width/4 - camera.box.innerWidth/2) {
+					if(player.x < camera.x + gameSetting.width/4 - camera.box.outerWidth/2) {
+						// camera last movement
+						camera.x -= camera.outerSpeed;
+						console.log(5);
+					} else {
+						// camera first movement
+						camera.x -= camera.innerSpeed;
+						console.log(6);
+					}
+				} else {
+					// camera deadzone
+					if(player.x > camera.x + gameSetting.width/4 - player.delta) {
+						camera.x = player.x - gameSetting.width/4;
+						console.log(7);
+					} else {
+						camera.x -= player.delta;
+						console.log(8);
+					}
+				}
+
+			}
+
+			// adjust camera Y
+			if(player.x < camera.y + gameSetting.height/4) {
+				// top side
+				if(player.y < camera.y + gameSetting.height/4 - camera.box.innerHeight/4) {
+					if(player.y < camera.y + gameSetting.height/4 - camera.box.outerHeight/4) {
+						// camera last movement
+						camera.y -= camera.outerSpeed/2;
+						console.log(9);
+					} else {
+						// camera first movement
+						camera.y -= camera.innerSpeed/2;
+						console.log(10);
+					}
+				} else {
+					// camera deadzone
+					if(player.y > camera.y + gameSetting.height/4 - camera.box.innerHeight/4 + player.delta/2) {
+						camera.y = player.y - gameSetting.height/4;
+						console.log(11);
+					} else {
+						camera.y += player.delta/2;
+						console.log(12);
+					}
+				}
+			} else {
+				// bottom side
+				if(player.y > camera.y + gameSetting.height/4 + camera.box.innerHeight/4) {
+					if(player.y > camera.y + gameSetting.height/4 + camera.box.outerHeight/4) {
+						// camera last movement
+						camera.y += camera.outerSpeed/2;
+						console.log(13);
+					} else {
+						// camera first movement
+						camera.y += camera.innerSpeed/2;
+						console.log(14);
+					}
+				} else {
+					// camera deadzone
+					if(player.y < camera.y + gameSetting.height/4 + camera.box.innerHeight/4 + player.delta/2) {
+						camera.y = player.y - gameSetting.height/4;
+						console.log(15);
+					} else {
+						camera.y += player.delta/2;
+						console.log(16);
+					}
+				}
+			}
+
+		}
+
+		c.resetTransform();
+		c.translate(-1*camera.x,-1*camera.y);
+
+	} else {
+		c.resetTransform();
+		c.translate(-1*player.x + gameSetting.width/4,-1*player.y + gameSetting.height/4);
+	}
+}
+
 function reloadGame() {
 	stopClock();
 	setTimeout(function() {
