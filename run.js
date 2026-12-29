@@ -17,8 +17,6 @@ var FPS = 0;
 var frames = 0;
 var loading = true;
 var debugMode = false;
-var seed = Math.round(Math.random()*10);
-var prevDot = {x:0,y:0};
 function init() {
 	keys = {up:false,down:false,left:false,right:false};
 	canv.width = window.innerWidth - 6;
@@ -83,7 +81,7 @@ window.onload = function () {
 		player.mx = e.clientX;
 		player.my = e.clientY;
 	});
-	canv.addEventListener("click",handleShooting);
+	//canv.addEventListener("click",handleShooting);
 	//canv.addEventListener("mousedown",rapidFireStart);
 	canv.addEventListener("mousedown",function(e) {
 		if(e.which == 3) {
@@ -93,7 +91,6 @@ window.onload = function () {
 		}
 
 	})
-	//canv.addEventListener("mouseup",rapidFireStop)
 	canv.addEventListener("mouseup",function(e) {
 		if(e.which == 3) {
 			return;
@@ -107,7 +104,6 @@ window.onload = function () {
 	},1001);
 	requestAnimationFrame(findRS);
 }
-
 
 window.addEventListener("keydown", function (e) {
 	if(e.key == "w" || e.key == "ArrowUp") {
@@ -164,7 +160,6 @@ function handleShooting(e) {
 	setTimeout(function() {
 		canRapidFire = true;
 	},21)
-	//console.log("Shoot");
 	var bullTheta = calcBulletTheta(e.clientX - player.x,e.clientY - player.y);
 	var index = avail.pop();
 	if(bullTheta >= 0 && bullTheta < 90) {
@@ -173,7 +168,6 @@ function handleShooting(e) {
 		bullets[index].y = player.y;
 		bullets[index].dx = -1*gameSetting.bulletSpeed*Math.cos(bullTheta*Math.PI/180);
 		bullets[index].dy = gameSetting.bulletSpeed*Math.sin(bullTheta*Math.PI/180);
-		//console.log("q1");
 	} else if(bullTheta >= 90 && bullTheta < 180) {
 		bullets[index].x = 1;
 		rend.push(index);
@@ -181,7 +175,6 @@ function handleShooting(e) {
 		bullets[index].y = player.y;
 		bullets[index].dx = -1*gameSetting.bulletSpeed*Math.cos(bullTheta*Math.PI/180);
 		bullets[index].dy = gameSetting.bulletSpeed*Math.sin(bullTheta*Math.PI/180);
-		//console.log("q2");
 	} else if(bullTheta >= 180 && bullTheta < 270) {
 		bullets[index].x = 1;
 		rend.push(index);
@@ -189,7 +182,6 @@ function handleShooting(e) {
 		bullets[index].y = player.y;
 		bullets[index].dx = -1*gameSetting.bulletSpeed*Math.cos(bullTheta*Math.PI/180);
 		bullets[index].dy = gameSetting.bulletSpeed*Math.sin(bullTheta*Math.PI/180);
-		//console.log("q3");
 	} else if(bullTheta >= 270 && bullTheta <=360) {
 		bullets[index].x = 1;
 		rend.push(index);
@@ -197,7 +189,6 @@ function handleShooting(e) {
 		bullets[index].y = player.y;
 		bullets[index].dx = -gameSetting.bulletSpeed*Math.cos(bullTheta*Math.PI/180);
 		bullets[index].dy = gameSetting.bulletSpeed*Math.sin(bullTheta*Math.PI/180);
-		//console.log("q4");
 	}
 }
 
@@ -274,6 +265,15 @@ function game() {
 	calcTheta();
 
 	c.clearRect(-1*window.innerWidth,-1*window.innerHeight,gameSetting.width*2,gameSetting.height*2);
+
+	c.lineWidth = 2;
+	c.strokeStyle = "#007c00";
+	for(var y = gameSetting.wallSize;y<gameSetting.height;y+=32) {
+		for(var x = gameSetting.wallSize;x<gameSetting.width;x+=32) {
+			c.strokeRect(x,y,31,31);
+		}
+	}
+
 	c.fillStyle = "yellow";
 	var newRend = [];
 	while(rend.length>0) {
@@ -298,27 +298,6 @@ function game() {
 	}
 	rend = newRend;
 
-	for(var i = 200;i>0;i--) {
-		if(i % seed == 0) {
-			prevDot.x += (seed/1000);
-			prevDot.y += seed/100 + seed + i/200;
-			if(i% seed**seed/2) {
-				prevDot.x*=2;
-			}
-		} else {
-			prevDot.x += (seed/1000) + seed;
-			prevDot.y += seed/100 + i/200;
-			if(i%2) {
-				prevDot.y *= Math.cos(seed);
-			}
-		}
-
-		c.fillRect(prevDot.x,prevDot.y,4,4);
-
-	}
-	prevDot.x = 0;
-	prevDot.y = 0;
-
 	tank.resetTransform();
 	tank.clearRect(0,0,tankCanv.width,tankCanv.height);
 	tank.translate(Math.ceil(tankCanv.width/2),Math.ceil(tankCanv.height/2));
@@ -338,7 +317,6 @@ function game() {
 	tank.fillStyle = "rgb(0,70,0)";
 	tank.fillRect(-1*Math.floor((player.size*.7)/2),-1*Math.floor(player.size/2),player.size*.7,player.size);
 	c.drawImage(tankCanv,player.x-Math.floor(player.size/2)-Math.floor((tankCanv.width-player.size)/2),player.y-Math.floor(player.size/2)-Math.floor((tankCanv.height-player.size)/2));
-
 	
 	tank.resetTransform();
 	tank.clearRect(0,0,tankCanv.width,tankCanv.height);
@@ -355,8 +333,6 @@ function game() {
 	tank.fillStyle = "black";
 	tank.fillRect(-2*player.turretSize,-1*Math.floor(player.turretSize/2),player.turretSize*2-1,player.turretSize);
 	
-	
-
 	c.fillStyle = "rgb(0,70,0)";
 	c.drawImage(tankCanv,player.x-Math.floor(player.size/2)-Math.floor((tankCanv.width-player.size)/2),player.y-Math.floor(player.size/2)-Math.floor((tankCanv.height-player.size)/2));
 	
@@ -368,35 +344,43 @@ function game() {
 		frames++
 	}
 
-
 	solveCameraMotion();
 }
 
 function solveCameraMotion() {
 	if(!debugMode) {
-		//if( keys.up || keys.down || keys.left || keys.right ) {
-		if(true){
-			if() {
 
+		if(player.x > camera.x + camera.viewport.width/2) {
+			if(camera.x >= camera.viewport.width - gameSetting.wallSize/2) {
+				camera.x = camera.viewport.width - gameSetting.wallSize/2;
 			} else {
-				
-			}
-			if(player.x > camera.x + camera.viewport.width/2) {
 				camera.x +=	(player.x - camera.x - camera.viewport.width/2) * .04;
-			} else if (player.x < camera.x + camera.viewport.width/2) {
+			}
+
+		} else if (player.x < camera.x + camera.viewport.width/2) {
+			if(camera.x <= 0) {
+				camera.x = 0;
+			} else {
 				camera.x -= (camera.x + camera.viewport.width/2 - player.x) * .04;
 			}
-			if() {
+		}
 
+		if(player.y > camera.y + camera.viewport.height/2) {
+			if(camera.y >= camera.viewport.height - gameSetting.wallSize/2) {
+				camera.y = camera.viewport.height - gameSetting.wallSize/2;
 			} else {
-
-			}
-			if(player.y > camera.y + camera.viewport.height/2) {
 				camera.y +=	(player.y - camera.y - camera.viewport.height/2) * .04;
-			} else if(player.y < camera.y + camera.viewport.height/2) {
+			}
+
+		} else if(player.y < camera.y + camera.viewport.height/2) {
+			if(camera.y <= 0) {
+				camera.y = 0;
+			} else {
 				camera.y -= (camera.y + camera.viewport.height/2 - player.y) * .04;
 			}
-		} 
+
+		}
+
 		c.resetTransform();
 		c.translate(-1*camera.x,-1*camera.y);
 
@@ -405,7 +389,6 @@ function solveCameraMotion() {
 		camera.x = player.x - camera.viewport.width/2;
 		camera.y = player.y - camera.viewport.height/2;
 		c.translate(-1*camera.x,-1*camera.y);
-		//c.translate(-1*player.x + gameSetting.width/4,-1*player.y + gameSetting.height/4);
 	}
 }
 
