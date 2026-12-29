@@ -17,6 +17,8 @@ var FPS = 0;
 var frames = 0;
 var loading = true;
 var debugMode = false;
+var seed = Math.round(Math.random()*10);
+var prevDot = {x:0,y:0};
 function init() {
 	keys = {up:false,down:false,left:false,right:false};
 	canv.width = window.innerWidth - 6;
@@ -148,7 +150,7 @@ function rapidFireStart() {
 	setTimeout(function() {
 		rapidFireID = setInterval(function() {
 			if(canRapidFire) {
-				handleShooting({clientX:player.mx,clientY:player.my});
+				handleShooting({clientX:player.mx + camera.x,clientY:player.my + camera.y});
 			}
 		},gameSetting.rapidFireRate);
 	},20)
@@ -218,7 +220,7 @@ function startClock() {
 }
 
 function calcTheta() {
-	player.theta = (Math.atan2(player.y - player.my,player.mx-player.x)*(180/Math.PI) + 180);
+	player.theta = (Math.atan2(player.y - (player.my + camera.y),player.mx- player.x + camera.x)*(180/Math.PI) + 180);
 }
 
 function calcBulletTheta(x,y) {
@@ -239,7 +241,6 @@ function drivePosRender(pos) {
 }
 
 function game() {
-	calcTheta();
 	if(keys.up) {
 		if((player.y - Math.floor(player.size/2)) - player.delta < gameSetting.wallSize) { 
 			player.y = Math.floor(player.size/2) + gameSetting.wallSize;
@@ -270,6 +271,8 @@ function game() {
 		}
 	}
 	
+	calcTheta();
+
 	c.clearRect(-1*window.innerWidth,-1*window.innerHeight,gameSetting.width*2,gameSetting.height*2);
 	c.fillStyle = "yellow";
 	var newRend = [];
@@ -294,6 +297,27 @@ function game() {
 		}
 	}
 	rend = newRend;
+
+	for(var i = 200;i>0;i--) {
+		if(i % seed == 0) {
+			prevDot.x += (seed/1000);
+			prevDot.y += seed/100 + seed + i/200;
+			if(i% seed**seed/2) {
+				prevDot.x*=2;
+			}
+		} else {
+			prevDot.x += (seed/1000) + seed;
+			prevDot.y += seed/100 + i/200;
+			if(i%2) {
+				prevDot.y *= Math.cos(seed);
+			}
+		}
+
+		c.fillRect(prevDot.x,prevDot.y,4,4);
+
+	}
+	prevDot.x = 0;
+	prevDot.y = 0;
 
 	tank.resetTransform();
 	tank.clearRect(0,0,tankCanv.width,tankCanv.height);
@@ -343,121 +367,45 @@ function game() {
 		requestAnimationFrame(game);
 		frames++
 	}
+
+
 	solveCameraMotion();
 }
 
 function solveCameraMotion() {
 	if(!debugMode) {
-		if( keys.up || keys.down || keys.left || keys.right ) {
+		//if( keys.up || keys.down || keys.left || keys.right ) {
+		if(true){
+			if() {
 
-
-		} else {
-			// adjust camera X
-			if(player.x > camera.x + gameSetting.width/4) {
-
-				// right side
-				if(player.x > camera.x + gameSetting.width/4 + camera.box.innerWidth/2) {
-					if(player.x > camera.x + gameSetting.width/4 + camera.box.outerWidth/2) {
-						// camera last movement
-						camera.x += camera.outerSpeed;
-						console.log(1);
-					} else {
-						// camera first movement
-						camera.x += camera.innerSpeed;
-						console.log(2);
-					}
-				} else {
-					// camera deadzone
-					if(player.x < camera.x + gameSetting.width/4 + player.delta) {
-						camera.x = player.x - gameSetting.width/4;
-						console.log(3);
-					} else {
-						camera.x += player.delta;
-						console.log(4);
-					}
-				}
+			} else {
+				
+			}
+			if(player.x > camera.x + camera.viewport.width/2) {
+				camera.x +=	(player.x - camera.x - camera.viewport.width/2) * .04;
+			} else if (player.x < camera.x + camera.viewport.width/2) {
+				camera.x -= (camera.x + camera.viewport.width/2 - player.x) * .04;
+			}
+			if() {
 
 			} else {
 
-				// left side
-				if(player.x < camera.x + gameSetting.width/4 - camera.box.innerWidth/2) {
-					if(player.x < camera.x + gameSetting.width/4 - camera.box.outerWidth/2) {
-						// camera last movement
-						camera.x -= camera.outerSpeed;
-						console.log(5);
-					} else {
-						// camera first movement
-						camera.x -= camera.innerSpeed;
-						console.log(6);
-					}
-				} else {
-					// camera deadzone
-					if(player.x > camera.x + gameSetting.width/4 - player.delta) {
-						camera.x = player.x - gameSetting.width/4;
-						console.log(7);
-					} else {
-						camera.x -= player.delta;
-						console.log(8);
-					}
-				}
-
 			}
-
-			// adjust camera Y
-			if(player.x < camera.y + gameSetting.height/4) {
-				// top side
-				if(player.y < camera.y + gameSetting.height/4 - camera.box.innerHeight/4) {
-					if(player.y < camera.y + gameSetting.height/4 - camera.box.outerHeight/4) {
-						// camera last movement
-						camera.y -= camera.outerSpeed/2;
-						console.log(9);
-					} else {
-						// camera first movement
-						camera.y -= camera.innerSpeed/2;
-						console.log(10);
-					}
-				} else {
-					// camera deadzone
-					if(player.y > camera.y + gameSetting.height/4 - camera.box.innerHeight/4 + player.delta/2) {
-						camera.y = player.y - gameSetting.height/4;
-						console.log(11);
-					} else {
-						camera.y += player.delta/2;
-						console.log(12);
-					}
-				}
-			} else {
-				// bottom side
-				if(player.y > camera.y + gameSetting.height/4 + camera.box.innerHeight/4) {
-					if(player.y > camera.y + gameSetting.height/4 + camera.box.outerHeight/4) {
-						// camera last movement
-						camera.y += camera.outerSpeed/2;
-						console.log(13);
-					} else {
-						// camera first movement
-						camera.y += camera.innerSpeed/2;
-						console.log(14);
-					}
-				} else {
-					// camera deadzone
-					if(player.y < camera.y + gameSetting.height/4 + camera.box.innerHeight/4 + player.delta/2) {
-						camera.y = player.y - gameSetting.height/4;
-						console.log(15);
-					} else {
-						camera.y += player.delta/2;
-						console.log(16);
-					}
-				}
+			if(player.y > camera.y + camera.viewport.height/2) {
+				camera.y +=	(player.y - camera.y - camera.viewport.height/2) * .04;
+			} else if(player.y < camera.y + camera.viewport.height/2) {
+				camera.y -= (camera.y + camera.viewport.height/2 - player.y) * .04;
 			}
-
-		}
-
+		} 
 		c.resetTransform();
 		c.translate(-1*camera.x,-1*camera.y);
 
 	} else {
 		c.resetTransform();
-		c.translate(-1*player.x + gameSetting.width/4,-1*player.y + gameSetting.height/4);
+		camera.x = player.x - camera.viewport.width/2;
+		camera.y = player.y - camera.viewport.height/2;
+		c.translate(-1*camera.x,-1*camera.y);
+		//c.translate(-1*player.x + gameSetting.width/4,-1*player.y + gameSetting.height/4);
 	}
 }
 
